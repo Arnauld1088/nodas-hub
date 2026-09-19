@@ -11,8 +11,8 @@ if (lastDate === today()) return;
 const snapshot = {
 articles: state.articles, purchases: state.purchases, sorties: state.sorties,
 fournisseurs: state.fournisseurs, recettes: state.recettes, ventes: state.ventes,
-commandes: state.commandes, activityLog: state.activityLog,
-categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert,
+commandes: state.commandes, activityLog: state.activityLog, transferts: state.transferts,
+categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert, emplacements: state.emplacements,
 notificationEmails: state.notificationEmails, lastAlertEmailDate: state.lastAlertEmailDate,
 foodCost: state.foodCost, appName: state.appName, appSub: state.appSub,
 lightMode: state.lightMode, ROWS_PER_PAGE: state.ROWS_PER_PAGE, members: state.members,

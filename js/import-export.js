@@ -175,6 +175,19 @@ examples: [
 ['SOBEMAP','1234567890123','RC-BJ-2010-001','Cotonou, Akpakpa','sobemap@email.bj','97000001','Grossiste'],
 ['CDTA','9876543210987','RC-BJ-2015-042','Porto-Novo, Centre','cdta@email.bj','96000002','Distribution'],
 ]
+},
+recettes: {
+filename: 'template_recettes.xlsx',
+sheetName: 'Recettes',
+headers: ['nom','type','prix_vente','portions','ingredient','quantite','unite','notes'],
+examples: [
+['Poulet Braisé','plat',4500,1,'Poulet entier',1,'pièce','Mariner 2h avant cuisson'],
+['Poulet Braisé','plat',4500,1,'Oignon',2,'pièce',''],
+['Poulet Braisé','plat',4500,1,'Huile végétale',0.1,'L',''],
+['Mojito','cocktail',3000,1,'Rhum blanc',0.05,'L',''],
+['Mojito','cocktail',3000,1,'Citron vert',1,'pièce',''],
+['Mojito','cocktail',3000,1,'Menthe fraîche',10,'g',''],
+]
 }
 };
 const tpl = TEMPLATES[type];
@@ -643,3 +656,49 @@ const hint = document.getElementById('ui-type-hint');
 if (hint && schema) hint.textContent = schema.hint;
 });
 })();
+
+// ===== Export "Fiches techniques" — une feuille Excel par recette, mise en page présentable =====
+// Limite technique à connaître : la bibliothèque XLSX utilisée (SheetJS, version gratuite) ne
+// permet pas la mise en forme visuelle (gras, couleurs, bordures) à l'écriture — seules la
+// fusion de cellules, la largeur des colonnes et le gel des volets sont possibles gratuitement.
+// Le résultat est donc structuré et lisible (une fiche par recette, sections claires), mais pas
+// coloré. Passer à une bibliothèque comme ExcelJS permettrait la mise en couleur complète, à
+// évaluer si ce niveau de présentation est insuffisant à l'usage.
+function exportFichesTechniquesXLSX() {
+if (!state.recettes || !state.recettes.length) { showToast('⚠ Aucune recette à exporter','var(--red)'); return; }
+try {
+const wb = XLSX.utils.book_new();
+const usedNames = new Set();
+state.recettes.forEach(r => {
+const cout = calcCoutRecette(r);
+const coutPortion = cout / (r.portions||1);
+const marge = (r.prix_vente||0) > 0 ? Math.round((1 - coutPortion/r.prix_vente)*100) : null;
+const rows = [];
+rows.push([r.nom, '', '', '', '']);
+rows.push(['Type', r.type||'—', '', 'Portions', r.portions||1]);
+rows.push(['Prix de vente', (r.prix_vente||0)+' FCFA', '', 'Coût matière total', Math.round(cout)+' FCFA']);
+rows.push(['Coût par portion', Math.round(coutPortion)+' FCFA', '', 'Marge estimée', marge!==null?marge+' %':'—']);
+rows.push(['', '', '', '', '']);
+rows.push(['Ingrédient','Quantité','Unité','Prix unitaire (F)','Coût (F)']);
+(r.ingredients||[]).forEach(ing => {
+const art = state.articles.find(a => a.designation === ing.article);
+const pu = art?.prix_achat || 0;
+rows.push([ing.article, ing.quantite, ing.unite||'', pu, Math.round(pu*ing.quantite)]);
+});
+rows.push(['TOTAL','','','',Math.round(cout)]);
+if (r.notes) { rows.push(['','','','','']); rows.push(['Notes / préparation','','','','']); rows.push([r.notes,'','','','']); }
+const ws = XLSX.utils.aoa_to_sheet(rows);
+ws['!cols'] = [{wch:30},{wch:12},{wch:10},{wch:18},{wch:14}];
+ws['!merges'] = [{ s:{r:0,c:0}, e:{r:0,c:4} }];
+let name = (r.nom||'Recette').replace(/[\\\/\?\*\[\]:]/g,'').substring(0,28) || 'Recette';
+let uniqueName = name, n = 2;
+while (usedNames.has(uniqueName)) { uniqueName = name.substring(0, 28-String(n).length-1)+'_'+n; n++; }
+usedNames.add(uniqueName);
+XLSX.utils.book_append_sheet(wb, ws, uniqueName);
+});
+XLSX.writeFile(wb, `${state.appName}_fiches_techniques_${today()}.xlsx`);
+showToast(`✓ ${state.recettes.length} fiche(s) technique(s) exportée(s)`);
+} catch(err) {
+showToast('⚠ Erreur export : ' + err.message, 'var(--red)');
+}
+}

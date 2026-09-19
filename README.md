@@ -442,3 +442,25 @@ simple ou groupé.
   une seule recette avec sa liste d'ingrédients reconstituée. Les doublons
   (recette déjà existante avec le même nom) sont ignorés, comme pour les
   autres types d'import.
+
+## Fiches techniques de recettes — export pro + modèle réimportable
+
+Deux formats distincts, pour deux usages différents :
+
+1. **"📄 Fiches techniques"** (page Recettes) — une feuille Excel **par
+   recette**, mise en page comme une vraie fiche : titre, type/portions,
+   prix de vente/coût matière/coût par portion/marge, tableau des
+   ingrédients avec prix unitaire et coût, total, notes de préparation.
+   Pensé pour être **lu ou imprimé**, pas réimporté tel quel.
+2. **Modèle "Recettes"** (assistant d'import → Télécharger un modèle) —
+   format plat, une ligne par ingrédient, exactement le format attendu par
+   l'import. Pensé pour être **rempli dans Excel puis réimporté**.
+
+**Limite technique à connaître** : la bibliothèque Excel utilisée (SheetJS,
+version gratuite) ne permet pas la mise en couleur/gras à l'écriture — seules
+la fusion de cellules, la largeur des colonnes et le gel des volets le sont.
+L'export "Fiches techniques" est donc structuré et lisible, mais pas coloré.
+Passer à une bibliothèque comme ExcelJS permettrait une vraie mise en forme
+colorée, si ce niveau de présentation s'avère insuffisant à l'usage — pas
+fait dans cette passe pour éviter d'ajouter une dépendance externe non
+vérifiée depuis cet environnement.
