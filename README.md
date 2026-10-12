@@ -464,3 +464,31 @@ Passer à une bibliothèque comme ExcelJS permettrait une vraie mise en forme
 colorée, si ce niveau de présentation s'avère insuffisant à l'usage — pas
 fait dans cette passe pour éviter d'ajouter une dépendance externe non
 vérifiée depuis cet environnement.
+
+## Événements (prestations)
+
+Nouvel onglet **🎉 Événements** (menu, après Recettes). Un événement = nom, date,
+client (facultatif), et un menu composé de **recettes existantes × nombre de couverts**.
+
+Calculs (`js/evenements.js`, fonction `evenementCalc`) :
+- **Coût matières TTC** = pour chaque recette, coût de revient ramené à la portion
+  (`calcCoutRecette / portions`) × couverts, sommé. Les prix d'achat des articles
+  sont en TTC dans l'application.
+- **Coût matières HT** = TTC ÷ 1,18 (TVA 18 % fixe, constante `TVA_TAUX`).
+- **Prix client** = prix de vente de chaque recette (par portion) × couverts, sommé.
+- **Marge** = prix client − coût matières TTC (même logique que la marge d'une recette).
+- **Liste de courses** = quantités d'ingrédients mises à l'échelle puis regroupées par
+  article ; **sans comparaison au stock** (choix volontaire).
+
+Exports (fiche d'un événement) :
+- **🖨 Proforma client** : PDF présentable, sans coûts internes ni marge.
+- **🖨 Coûts internes** : PDF avec coût TTC/HT, marge et liste de courses.
+- **📊 Excel** : classeur à 3 feuilles (Proforma client, Coûts internes, Liste de courses).
+  (PDF = fenêtre d'impression du navigateur → « Enregistrer au format PDF ».)
+
+Données : domaine `evenements` (sous-collection `data/evenements`, couvert par la règle
+Firestore générique `data/{domaine}` — aucune modification des règles). Inclus dans la
+sauvegarde automatique serveur, l'export/restauration JSON et le rôle secteur n'y a pas accès.
+
+Correctif au passage : l'export/restauration **JSON manuelle** ne contenait pas encore
+`transferts` ni `emplacements` (ajoutés après coup) — corrigé en même temps.

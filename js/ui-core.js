@@ -69,7 +69,7 @@ document.querySelectorAll('.nav-item').forEach(n => {
 const t = n.textContent;
 if ((id==='aujourdhui' && t.includes('Aujourd')) || (id==='dashboard' && t.includes('bord')) || (id==='articles' && t.includes('Articles')) ||
 (id==='alertes' && t.includes('Alertes')) || (id==='entrees' && t.includes('Entrées')) ||
-(id==='sorties' && t.includes('Sorties')) || (id==='transferts' && t.includes('Transferts')) || (id==='stock-secteurs' && t.includes('Stock par secteur')) || (id==='ventes' && t.includes('Ventes')) || (id==='commandes' && t.includes('commande')) || (id==='historiqueprix' && t.includes('Historique des prix')) || (id==='fournisseurs' && t.includes('Fournisseurs')) ||
+(id==='sorties' && t.includes('Sorties')) || (id==='transferts' && t.includes('Transferts')) || (id==='stock-secteurs' && t.includes('Stock par secteur')) || (id==='evenements' && t.includes('Événements')) || (id==='ventes' && t.includes('Ventes')) || (id==='commandes' && t.includes('commande')) || (id==='historiqueprix' && t.includes('Historique des prix')) || (id==='fournisseurs' && t.includes('Fournisseurs')) ||
 (id==='import' && t.includes('Import')) || (id==='journal' && t.includes('Journal')) || (id==='parametres' && t.includes('Paramètres')) ||
 (id==='analyse' && t.includes('Consommation')) ||
 (id==='foodcost' && t.includes('Food Cost')) ||
@@ -85,6 +85,7 @@ if (id==='entrees') { populateEntreeFilters(); renderEntrees(); }
 if (id==='sorties') { populateSortieFilters(); renderSorties(); }
 if (id==='transferts') renderTransferts();
 if (id==='stock-secteurs') renderStockSecteurs();
+if (id==='evenements') renderEvenements();
 if (id==='ventes') { populateVenteFilters(); renderVentes(); }
 if (id==='commandes') { populateCommandeFilters(); renderCommandes(); }
 if (id==='historiqueprix') { populateHistoriquePrixFilters(); renderHistoriquePrix(); }
