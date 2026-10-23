@@ -21,6 +21,7 @@ state.categoriesArticles = p.categoriesArticles || [];
 state.emplacements = (p.emplacements && p.emplacements.length) ? p.emplacements : ['Économat'];
 state.transferts = p.transferts || [];
 state.evenements = p.evenements || [];
+state.packages = p.packages || [];
 state.categoriesOffert = p.categoriesOffert || [];
 state.notificationEmails = p.notificationEmails || [];
 state.lastAlertEmailDate = p.lastAlertEmailDate || '';
@@ -39,7 +40,7 @@ ensureCategoriesDefaults();
 // 'all' déclenche une resynchronisation complète de tous les domaines (restauration JSON,
 // restauration d'un instantané local, réinitialisation...) — plus lourd, à réserver à ces
 // cas précis plutôt qu'aux mutations courantes.
-const SYNC_DOMAINS = ['articles','purchases','sorties','fournisseurs','recettes','ventes','commandes','transferts','evenements','meta'];
+const SYNC_DOMAINS = ['articles','purchases','sorties','fournisseurs','recettes','ventes','commandes','transferts','evenements','packages','meta'];
 
 // saveState(domain) : sauvegarde locale (toujours complète, comme avant — localStorage n'a pas
 // la limite de 1 Mo de Firestore) + déclenche la synchro cloud du/des domaine(s) concerné(s).
@@ -53,7 +54,7 @@ articles: state.articles, purchases: state.purchases,
 sorties: state.sorties, fournisseurs: state.fournisseurs, recettes: state.recettes,
 ventes: state.ventes, commandes: state.commandes, activityLog: state.activityLog,
 categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert, emplacements: state.emplacements,
-transferts: state.transferts, evenements: state.evenements,
+transferts: state.transferts, evenements: state.evenements, packages: state.packages,
 notificationEmails: state.notificationEmails, lastAlertEmailDate: state.lastAlertEmailDate,
 foodCost: state.foodCost,
 appName: state.appName, appSub: state.appSub,
@@ -119,6 +120,7 @@ state.categoriesArticles = p.categoriesArticles || [];
 state.emplacements = (p.emplacements && p.emplacements.length) ? p.emplacements : ['Économat'];
 state.transferts = p.transferts || [];
 state.evenements = p.evenements || [];
+state.packages = p.packages || [];
 state.categoriesOffert = p.categoriesOffert || [];
 state.notificationEmails = p.notificationEmails || [];
 state.lastAlertEmailDate = p.lastAlertEmailDate || '';

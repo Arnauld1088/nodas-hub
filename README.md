@@ -492,3 +492,22 @@ sauvegarde automatique serveur, l'export/restauration JSON et le rôle secteur n
 
 Correctif au passage : l'export/restauration **JSON manuelle** ne contenait pas encore
 `transferts` ni `emplacements` (ajoutés après coup) — corrigé en même temps.
+
+## Événements — Packages (v7 « 12 evenements-packages »)
+
+Nouveau module `js/packages.js` + `js/evenements.js` adapté. Domaine Firestore ajouté : `packages`
+(`users/{id}/data/packages`, même schéma que les autres domaines — les règles `data/{domaine}` existantes
+couvrent déjà ce document, aucune modification de règles nécessaire).
+
+- Page Événements → onglets **Événements | Packages**.
+- Un **package** = nom, catégorie, mode (`couvert` ou `forfait`), prix unitaire TTC, descriptions FR/EN et
+  composition par unité : lignes `article` (quantité dans l'unité de l'article), `recette` (portions),
+  `choix` (quantité totale répartie en % entre articles alternatifs). Composition vide = prestation sans stock.
+- Une ligne d'événement est un **package × quantité** (prix modifiable, répartition des choix modifiable
+  pour l'événement), une **recette × couverts** (historique) ou une **ligne libre** (libellé, quantité, prix,
+  coût estimé facultatif).
+- KPI « Couverts » d'un événement = plus grande quantité parmi les lignes « par couvert » (avant : somme des lignes recettes).
+- Proforma client : description du package, total HT / TVA 18 % / TTC, versions FR et EN. Fiche interne et liste
+  de courses agrègent articles directs, ingrédients de recettes et choix.
+- Aucune donnée n'est pré-chargée : le catalogue de packages est propre à chaque établissement.
+- Packages inclus dans : sauvegarde locale, instantanés, export/restauration JSON, sauvegarde serveur, Vue Admin.

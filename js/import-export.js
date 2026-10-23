@@ -86,7 +86,7 @@ articles:state.articles, purchases:state.purchases, sorties:state.sorties,
 fournisseurs:state.fournisseurs, recettes:state.recettes, ventes:state.ventes,
 commandes:state.commandes, activityLog:state.activityLog,
 categoriesArticles:state.categoriesArticles, categoriesOffert:state.categoriesOffert,
-emplacements:state.emplacements, transferts:state.transferts, evenements:state.evenements,
+emplacements:state.emplacements, transferts:state.transferts, evenements:state.evenements, packages:state.packages,
 notificationEmails:state.notificationEmails, lastAlertEmailDate:state.lastAlertEmailDate,
 foodCost:state.foodCost, ROWS_PER_PAGE:state.ROWS_PER_PAGE, lightMode:state.lightMode,
 exportedAt:new Date().toISOString(), version:'V6'
@@ -118,6 +118,7 @@ state.categoriesOffert = d.categoriesOffert || [];
 state.emplacements = (d.emplacements && d.emplacements.length) ? d.emplacements : ['Économat'];
 state.transferts = d.transferts || [];
 state.evenements = d.evenements || [];
+state.packages = d.packages || [];
 state.notificationEmails = d.notificationEmails || [];
 state.lastAlertEmailDate = d.lastAlertEmailDate || '';
 state.foodCost = d.foodCost || null;

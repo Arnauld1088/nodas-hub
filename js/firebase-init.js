@@ -193,7 +193,7 @@ async function resolveAccountContext(user) {
 const DOMAIN_ARRAY_KEYS = {
   articles: 'articles', purchases: 'purchases', sorties: 'sorties',
   fournisseurs: 'fournisseurs', recettes: 'recettes', ventes: 'ventes', commandes: 'commandes',
-  transferts: 'transferts', evenements: 'evenements'
+  transferts: 'transferts', evenements: 'evenements', packages: 'packages'
 };
 let cloudSaveTimers = {};
 let _pendingDomains = new Set();
@@ -630,7 +630,7 @@ window.writeMailDoc = async function(to, subject, text, html) {
 function resetLocalState() {
   state.articles = []; state.purchases = []; state.sorties = [];
   state.fournisseurs = []; state.recettes = []; state.ventes = []; state.commandes = []; state.activityLog = [];
-  state.categoriesArticles = []; state.categoriesOffert = []; state.emplacements = ['Économat']; state.transferts = []; state.evenements = [];
+  state.categoriesArticles = []; state.categoriesOffert = []; state.emplacements = ['Économat']; state.transferts = []; state.evenements = []; state.packages = [];
   state.notificationEmails = []; state.lastAlertEmailDate = '';
   state.members = []; state.foodCost = null;
   state.appName = 'STOCK'; state.appSub = 'Gestion de Stock';
@@ -697,6 +697,7 @@ async function loadUserData(user) {
         state.emplacements = (p.emplacements && p.emplacements.length) ? p.emplacements : ['Économat'];
         state.transferts = p.transferts || [];
         state.evenements = p.evenements || [];
+        state.packages = p.packages || [];
         state.categoriesOffert = p.categoriesOffert || [];
         state.notificationEmails = p.notificationEmails || [];
         state.lastAlertEmailDate = p.lastAlertEmailDate || '';
@@ -730,6 +731,7 @@ async function loadUserData(user) {
       state.emplacements = (d.emplacements && d.emplacements.length) ? d.emplacements : ['Économat'];
       state.transferts = d.transferts || [];
       state.evenements = d.evenements || [];
+      state.packages = d.packages || [];
       state.categoriesOffert = d.categoriesOffert || [];
       state.notificationEmails = d.notificationEmails || [];
       state.lastAlertEmailDate = d.lastAlertEmailDate || '';
@@ -761,6 +763,7 @@ async function loadUserData(user) {
         state.emplacements = (p.emplacements && p.emplacements.length) ? p.emplacements : ['Économat'];
         state.transferts = p.transferts || [];
         state.evenements = p.evenements || [];
+        state.packages = p.packages || [];
           state.categoriesOffert = p.categoriesOffert || [];
           state.notificationEmails = p.notificationEmails || [];
           state.lastAlertEmailDate = p.lastAlertEmailDate || '';
