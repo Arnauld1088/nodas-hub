@@ -511,3 +511,10 @@ couvrent déjà ce document, aucune modification de règles nécessaire).
   de courses agrègent articles directs, ingrédients de recettes et choix.
 - Aucune donnée n'est pré-chargée : le catalogue de packages est propre à chaque établissement.
 - Packages inclus dans : sauvegarde locale, instantanés, export/restauration JSON, sauvegarde serveur, Vue Admin.
+
+
+## v14 — Groupes d'articles
+- `js/groupes.js` : groupes d'articles interchangeables (ex. spaghettis de plusieurs marques). Définitions stockées dans `state.groupesArticles` (domaine cloud `meta`) ; chaque article membre porte `groupe_id` + `coef_groupe`.
+- Alertes de stock calculées sur le total du groupe (`getArticlesEnAlerte()`), jamais marque par marque.
+- Une recette peut utiliser un groupe comme ingrédient (`Groupe : Nom`) ; à la vente, la marque sortie est choisie manuellement.
+- Liste de courses / bons de commande : proposent la marque préférée du groupe, quantités converties via le coefficient.

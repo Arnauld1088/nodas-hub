@@ -13,6 +13,7 @@ const EMPLACEMENT_DEFAUT = 'Économat';
 // total_sortant), qui représente forcément du stock Économat puisque les secteurs n'existaient
 // pas encore.
 function getStock(art, emplacement) {
+if (art && art._groupe) return art._stock || 0; // « faux article » représentant un groupe (voir groupes.js)
 emplacement = emplacement || EMPLACEMENT_DEFAUT;
 if (art.stockParSecteur && typeof art.stockParSecteur === 'object') {
 return art.stockParSecteur[emplacement] || 0;
@@ -49,6 +50,11 @@ return match || EMPLACEMENT_DEFAUT;
 
 function stockBadge(art) {
 const s = getStock(art);
+// Article membre d'un groupe : l'alerte se juge sur le total du groupe, pas sur la marque seule.
+if (!art._groupe && typeof articleEstMembre === 'function' && articleEstMembre(art)) {
+if (s <= 0) return '<span class="badge badge-gray" title="Vide, mais l\'alerte se juge sur le total du groupe">Vide</span>';
+return '<span class="badge badge-green">OK</span>';
+}
 if (s <= 0) return '<span class="badge badge-red">Épuisé</span>';
 if (art.stock_min > 0 && s < art.stock_min) return '<span class="badge badge-orange">Alerte</span>';
 return '<span class="badge badge-green">OK</span>';

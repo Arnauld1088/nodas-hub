@@ -23,6 +23,7 @@ state.transferts = p.transferts || [];
 state.evenements = p.evenements || [];
 state.packages = p.packages || [];
 state.categoriesOffert = p.categoriesOffert || [];
+state.groupesArticles = p.groupesArticles || [];
 state.notificationEmails = p.notificationEmails || [];
 state.lastAlertEmailDate = p.lastAlertEmailDate || '';
 state.foodCost = p.foodCost || null;
@@ -53,7 +54,7 @@ localStorage.setItem('gestion_stock_v2', JSON.stringify({
 articles: state.articles, purchases: state.purchases,
 sorties: state.sorties, fournisseurs: state.fournisseurs, recettes: state.recettes,
 ventes: state.ventes, commandes: state.commandes, activityLog: state.activityLog,
-categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert, emplacements: state.emplacements,
+categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert, groupesArticles: state.groupesArticles, emplacements: state.emplacements,
 transferts: state.transferts, evenements: state.evenements, packages: state.packages,
 notificationEmails: state.notificationEmails, lastAlertEmailDate: state.lastAlertEmailDate,
 foodCost: state.foodCost,
@@ -122,6 +123,7 @@ state.transferts = p.transferts || [];
 state.evenements = p.evenements || [];
 state.packages = p.packages || [];
 state.categoriesOffert = p.categoriesOffert || [];
+state.groupesArticles = p.groupesArticles || [];
 state.notificationEmails = p.notificationEmails || [];
 state.lastAlertEmailDate = p.lastAlertEmailDate || '';
 state.foodCost = p.foodCost || null;
@@ -166,6 +168,7 @@ state.emplacements = ['Économat', ...autres];
 
 function ensureCategoriesDefaults() {
 ensureEmplacementsDefaults();
+if (!Array.isArray(state.groupesArticles)) state.groupesArticles = [];
 if (!Array.isArray(state.categoriesArticles)) state.categoriesArticles = [];
 if (!state.categoriesArticles.length) {
 state.categoriesArticles = [...new Set((state.articles||[]).map(a => a.categorie).filter(Boolean))].sort();

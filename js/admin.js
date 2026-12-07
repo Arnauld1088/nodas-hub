@@ -12,7 +12,7 @@ const snapshot = {
 articles: state.articles, purchases: state.purchases, sorties: state.sorties,
 fournisseurs: state.fournisseurs, recettes: state.recettes, ventes: state.ventes,
 commandes: state.commandes, activityLog: state.activityLog, transferts: state.transferts, evenements: state.evenements, packages: state.packages,
-categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert, emplacements: state.emplacements,
+categoriesArticles: state.categoriesArticles, categoriesOffert: state.categoriesOffert, groupesArticles: state.groupesArticles, emplacements: state.emplacements,
 notificationEmails: state.notificationEmails, lastAlertEmailDate: state.lastAlertEmailDate,
 foodCost: state.foodCost, appName: state.appName, appSub: state.appSub,
 lightMode: state.lightMode, ROWS_PER_PAGE: state.ROWS_PER_PAGE, members: state.members,
@@ -29,7 +29,7 @@ if (ok) localStorage.setItem('gestion_stock_server_backup_date', today());
 function checkAndSendStockAlertEmail() {
 if (!state.notificationEmails || !state.notificationEmails.length) return;
 if (state.lastAlertEmailDate === today()) return;
-const alertes = state.articles.filter(a => { const s=getStock(a); return s<=0||(a.stock_min>0&&s<a.stock_min); });
+const alertes = getArticlesEnAlerte();
 if (!alertes.length) return;
 const epuises = alertes.filter(a=>getStock(a)<=0);
 const critiques = alertes.length - epuises.length;

@@ -226,6 +226,7 @@ async function cloudSaveNow(domain) {
         categoriesArticles: state.categoriesArticles || [],
         emplacements: state.emplacements || ['Économat'],
         categoriesOffert: state.categoriesOffert || [],
+        groupesArticles: state.groupesArticles || [],
         notificationEmails: state.notificationEmails || [],
         lastAlertEmailDate: state.lastAlertEmailDate || '',
         members: state.members || [],
@@ -410,6 +411,7 @@ async function loadEstablishmentSubcollections(metaData) {
   state.categoriesArticles = metaData.categoriesArticles || [];
   state.emplacements = (metaData.emplacements && metaData.emplacements.length) ? metaData.emplacements : ['Économat'];
   state.categoriesOffert = metaData.categoriesOffert || [];
+  state.groupesArticles = metaData.groupesArticles || [];
   state.notificationEmails = metaData.notificationEmails || [];
   state.lastAlertEmailDate = metaData.lastAlertEmailDate || '';
   state.members = metaData.members || [];
@@ -630,7 +632,7 @@ window.writeMailDoc = async function(to, subject, text, html) {
 function resetLocalState() {
   state.articles = []; state.purchases = []; state.sorties = [];
   state.fournisseurs = []; state.recettes = []; state.ventes = []; state.commandes = []; state.activityLog = [];
-  state.categoriesArticles = []; state.categoriesOffert = []; state.emplacements = ['Économat']; state.transferts = []; state.evenements = []; state.packages = [];
+  state.categoriesArticles = []; state.categoriesOffert = []; state.groupesArticles = []; state.emplacements = ['Économat']; state.transferts = []; state.evenements = []; state.packages = [];
   state.notificationEmails = []; state.lastAlertEmailDate = '';
   state.members = []; state.foodCost = null;
   state.appName = 'STOCK'; state.appSub = 'Gestion de Stock';
@@ -699,6 +701,7 @@ async function loadUserData(user) {
         state.evenements = p.evenements || [];
         state.packages = p.packages || [];
         state.categoriesOffert = p.categoriesOffert || [];
+        state.groupesArticles = p.groupesArticles || [];
         state.notificationEmails = p.notificationEmails || [];
         state.lastAlertEmailDate = p.lastAlertEmailDate || '';
         state.members = d.members || [];
@@ -733,6 +736,7 @@ async function loadUserData(user) {
       state.evenements = d.evenements || [];
       state.packages = d.packages || [];
       state.categoriesOffert = d.categoriesOffert || [];
+      state.groupesArticles = d.groupesArticles || [];
       state.notificationEmails = d.notificationEmails || [];
       state.lastAlertEmailDate = d.lastAlertEmailDate || '';
       state.members = d.members || [];
@@ -765,6 +769,7 @@ async function loadUserData(user) {
         state.evenements = p.evenements || [];
         state.packages = p.packages || [];
           state.categoriesOffert = p.categoriesOffert || [];
+        state.groupesArticles = p.groupesArticles || [];
           state.notificationEmails = p.notificationEmails || [];
           state.lastAlertEmailDate = p.lastAlertEmailDate || '';
           state.foodCost = p.foodCost || null;
@@ -1064,6 +1069,7 @@ window.restoreServerBackup = async function(etablissementId, backupData) {
         categoriesArticles: parsed.categoriesArticles || [],
         emplacements: (parsed.emplacements && parsed.emplacements.length) ? parsed.emplacements : ['Économat'],
         categoriesOffert: parsed.categoriesOffert || [],
+        groupesArticles: parsed.groupesArticles || [],
         notificationEmails: parsed.notificationEmails || [],
         lastAlertEmailDate: parsed.lastAlertEmailDate || '',
         foodCost: parsed.foodCost || null,

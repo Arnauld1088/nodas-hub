@@ -13,19 +13,22 @@ const stock_min = parseFloat(document.getElementById('art-stock-min').value) || 
 const prix_achat = parseFloat(document.getElementById('art-prix-achat').value) || 0;
 const prix_vente = parseFloat(document.getElementById('art-prix-vente').value) || 0;
 const code_barre = document.getElementById('art-code-barre').value.trim();
+const groupe_id = document.getElementById('art-groupe').value;
+const coef_groupe = parseFloat(document.getElementById('art-coef-groupe').value) || 1;
 if (code_barre) {
 const dup = state.articles.find(a => a.code_barre===code_barre && String(a.id)!==editId);
 if (dup) { showToast('⚠ Ce code est déjà associé à : '+dup.designation, '#f66'); return; }
 }
 if (editId) {
 const art = state.articles.find(a => String(a.id)===editId);
-if (art) { art.designation=designation; art.categorie=categorie; art.unite=unite; art.stock_min=stock_min; art.prix_achat=prix_achat; art.prix_vente=prix_vente; art.code_barre=code_barre; }
+if (art) { art.designation=designation; art.categorie=categorie; art.unite=unite; art.stock_min=stock_min; art.prix_achat=prix_achat; art.prix_vente=prix_vente; art.code_barre=code_barre; if (groupe_id) { art.groupe_id=groupe_id; art.coef_groupe=coef_groupe; } else { delete art.groupe_id; delete art.coef_groupe; } }
 logActivity('article_edit', 'Article modifié : '+designation);
 showToast('✓ Article modifié : '+designation);
 } else {
 if (state.articles.find(a => a.designation.toLowerCase()===designation.toLowerCase())) { showToast('⚠ Cet article existe déjà','#f66'); return; }
 const stock_initial = parseFloat(document.getElementById('art-stock-initial').value) || 0;
 const newArt = { id:Date.now(), designation, categorie, unite, stock_min, prix_achat, prix_vente, code_barre, total_entrant:stock_initial, total_sortant:0 };
+if (groupe_id) { newArt.groupe_id = groupe_id; newArt.coef_groupe = coef_groupe; }
 state.articles.push(newArt);
 if (stock_initial > 0) {
 state.purchases.push({ date:today(), article:designation, quantite:stock_initial, prix_ttc:prix_achat||0, total:(prix_achat||0)*stock_initial, fournisseur:'', facture:'STOCK INITIAL', categorie:categorie||'' });
@@ -34,6 +37,12 @@ showToast('✓ Article créé : '+designation+(stock_initial>0?' (stock initial:
 logActivity('article_create', 'Article créé : '+designation);
 }
 saveState(['articles','purchases']); closeModal('modal-article'); renderArticles(); populateArticleFilters();
+}
+
+function artFillGroupeSelect(selected) {
+const sel = document.getElementById('art-groupe');
+if (!sel) return;
+sel.innerHTML = '<option value="">— Aucun (alerte propre à l\'article) —</option>' + allGroupes().slice().sort((a,b)=>a.nom.localeCompare(b.nom)).map(g => '<option value="'+g.id+'"'+(g.id===selected?' selected':'')+'>◈ '+g.nom+'</option>').join('');
 }
 
 function editArticle(id) {
@@ -48,6 +57,8 @@ document.getElementById('art-stock-min').value = art.stock_min || 0;
 document.getElementById('art-prix-achat').value = art.prix_achat || '';
 document.getElementById('art-prix-vente').value = art.prix_vente || '';
 document.getElementById('art-code-barre').value = art.code_barre || '';
+artFillGroupeSelect(art.groupe_id || '');
+document.getElementById('art-coef-groupe').value = art.coef_groupe || 1;
 updateMargePreview();
 document.getElementById('modal-article-title').textContent = '✏ Modifier l\'article';
 document.getElementById('art-save-btn').textContent = 'Enregistrer';
@@ -199,8 +210,9 @@ let filtered = state.articles.filter(a => {
 if (q && !a.designation.toLowerCase().includes(q) && !(a.categorie||'').toLowerCase().includes(q)) return false;
 if (cat && a.categorie !== cat) return false;
 const s = getStock(a);
-if (statut==='alerte' && !(a.stock_min>0&&s<a.stock_min&&s>0)) return false;
-if (statut==='ok' && !(s>0&&!(a.stock_min>0&&s<a.stock_min))) return false;
+const membre = articleEstMembre(a);
+if (statut==='alerte' && (membre || !(a.stock_min>0&&s<a.stock_min&&s>0))) return false;
+if (statut==='ok' && !(s>0&&(membre||!(a.stock_min>0&&s<a.stock_min)))) return false;
 if (statut==='vide' && s>0) return false;
 return true;
 });
@@ -216,7 +228,7 @@ const s = getStock(a);
 const pct = a.stock_min>0 ? Math.min(s/a.stock_min*100,100) : 100;
 const barColor = s<=0?'var(--red)':(a.stock_min>0&&s<a.stock_min?'var(--orange)':'var(--green)');
 return `<tr>
-<td><strong>${a.designation}</strong></td>
+<td><strong>${a.designation}</strong>${articleEstMembre(a)?` <span class="badge badge-blue" title="Alerte jugée sur le total du groupe">◈ ${getGroupe(a.groupe_id).nom}</span>`:''}</td>
 <td><span class="badge badge-gray">${a.categorie||'—'}</span></td>
 <td style="color:var(--text3)">${a.unite||'—'}</td>
 <td>${fmt(a.stock_min)}</td>

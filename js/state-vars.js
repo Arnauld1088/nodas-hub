@@ -6,7 +6,7 @@
 var state = {
 articles: [], purchases: [], sorties: [], fournisseurs: [], recettes: [], ventes: [], commandes: [], activityLog: [],
 transferts: [], evenements: [], packages: [],
-categoriesArticles: [], categoriesOffert: [], emplacements: ['Économat'],
+categoriesArticles: [], categoriesOffert: [], groupesArticles: [], emplacements: ['Économat'],
 notificationEmails: [], lastAlertEmailDate: '',
 articlePage:1, entreePage:1, sortiePage:1, ventePage:1, commandePage:1, logPage:1, transfertPage:1, ROWS_PER_PAGE:20,
 appName:'STOCK', appSub:'Gestion de Stock', lightMode:false
@@ -31,13 +31,14 @@ reset:'Réinitialisation', restore:'Restauration JSON', import:'Import', journal
 transfert_create:'Transfert interne', transfert_delete:'Transfert supprimé', emplacement_add:'Emplacement ajouté', emplacement_remove:'Emplacement retiré',
 secteur_reconciliation:'Historique rattaché aux emplacements',
 evenement_create:'Événement créé', evenement_edit:'Événement modifié', evenement_delete:'Événement supprimé',
-package_create:'Package créé', package_edit:'Package modifié', package_delete:'Package supprimé'
+package_create:'Package créé', package_edit:'Package modifié', package_delete:'Package supprimé',
+groupe_create:'Groupe d\'articles créé', groupe_edit:'Groupe d\'articles modifié', groupe_delete:'Groupe d\'articles supprimé'
 };
 
 var JOURNAL_ACTION_COLORS = {
-article_create:'green', entree:'green', vente:'green', fournisseur_create:'green', recette_create:'green', commande_create:'green', transfert_create:'green', emplacement_add:'green', evenement_create:'green', package_create:'green',
-article_edit:'blue', correction:'blue', fournisseur_edit:'blue', recette_edit:'blue', commande_edit:'blue', commande_reception:'blue', facture_entree:'green', facture_sortie:'orange', sortie:'orange', foodcost_manual:'blue', secteur_reconciliation:'blue', evenement_edit:'blue', package_edit:'blue',
-article_delete:'red', vente_delete:'red', fournisseur_delete:'red', recette_delete:'red', commande_delete:'red', reset:'red', journal_clear:'red', transfert_delete:'red', emplacement_remove:'red', evenement_delete:'red', package_delete:'red',
+article_create:'green', entree:'green', vente:'green', fournisseur_create:'green', recette_create:'green', commande_create:'green', transfert_create:'green', emplacement_add:'green', evenement_create:'green', package_create:'green', groupe_create:'green',
+article_edit:'blue', correction:'blue', fournisseur_edit:'blue', recette_edit:'blue', commande_edit:'blue', commande_reception:'blue', facture_entree:'green', facture_sortie:'orange', sortie:'orange', foodcost_manual:'blue', secteur_reconciliation:'blue', evenement_edit:'blue', package_edit:'blue', groupe_edit:'blue',
+article_delete:'red', vente_delete:'red', fournisseur_delete:'red', recette_delete:'red', commande_delete:'red', reset:'red', journal_clear:'red', transfert_delete:'red', emplacement_remove:'red', evenement_delete:'red', package_delete:'red', groupe_delete:'red',
 restore:'gray', import:'gray'
 };
 

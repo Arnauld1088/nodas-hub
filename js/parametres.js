@@ -68,7 +68,7 @@ const stats = [
 {label:'Entrées',val:state.purchases.length,icon:'↓'},
 {label:'Sorties',val:state.sorties.length,icon:'↑'},
 {label:'Fournisseurs',val:state.fournisseurs.length,icon:'◉'},
-{label:'Alertes',val:state.articles.filter(a=>{const s=getStock(a);return s<=0||(a.stock_min>0&&s<a.stock_min);}).length,icon:'⚠'},
+{label:'Alertes',val:getArticlesEnAlerte().length,icon:'⚠'},
 {label:'Mouvements',val:state.purchases.length+state.sorties.length,icon:'⇅'},
 ];
 document.getElementById('stats-grid').innerHTML = stats.map(s=>`

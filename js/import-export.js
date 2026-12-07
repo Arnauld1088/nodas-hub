@@ -85,7 +85,7 @@ appName:state.appName, appSub:state.appSub,
 articles:state.articles, purchases:state.purchases, sorties:state.sorties,
 fournisseurs:state.fournisseurs, recettes:state.recettes, ventes:state.ventes,
 commandes:state.commandes, activityLog:state.activityLog,
-categoriesArticles:state.categoriesArticles, categoriesOffert:state.categoriesOffert,
+categoriesArticles:state.categoriesArticles, categoriesOffert:state.categoriesOffert, groupesArticles:state.groupesArticles,
 emplacements:state.emplacements, transferts:state.transferts, evenements:state.evenements, packages:state.packages,
 notificationEmails:state.notificationEmails, lastAlertEmailDate:state.lastAlertEmailDate,
 foodCost:state.foodCost, ROWS_PER_PAGE:state.ROWS_PER_PAGE, lightMode:state.lightMode,
@@ -115,6 +115,7 @@ state.commandes = d.commandes || [];
 state.activityLog = d.activityLog || [];
 state.categoriesArticles = d.categoriesArticles || [];
 state.categoriesOffert = d.categoriesOffert || [];
+state.groupesArticles = d.groupesArticles || [];
 state.emplacements = (d.emplacements && d.emplacements.length) ? d.emplacements : ['Économat'];
 state.transferts = d.transferts || [];
 state.evenements = d.evenements || [];
@@ -686,7 +687,7 @@ rows.push(['Coût par portion', Math.round(coutPortion)+' FCFA', '', 'Marge esti
 rows.push(['', '', '', '', '']);
 rows.push(['Ingrédient','Quantité','Unité','Prix unitaire (F)','Coût (F)']);
 (r.ingredients||[]).forEach(ing => {
-const art = state.articles.find(a => a.designation === ing.article);
+const art = findArticleOuGroupe(ing.article);
 const pu = art?.prix_achat || 0;
 rows.push([ing.article, ing.quantite, ing.unite||'', pu, Math.round(pu*ing.quantite)]);
 });

@@ -18,7 +18,7 @@
 
 function pkgUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function pkgEnsure() { if (!Array.isArray(state.packages)) state.packages = []; }
-function pkgFindArticle(nom) { return state.articles.find(a => a.designation === nom); }
+function pkgFindArticle(nom) { return findArticleOuGroupe(nom); }
 
 // Décompose un package en composants (articles × quantité) pour UNE unité vendue.
 // `repart` (facultatif) = répartitions propres à un événement : { [indexLigne]: [parts%] }.
@@ -106,7 +106,7 @@ function renderPackages() {
 // ---------- Formulaire package ----------
 function pkgFillDatalists() {
   const arts = [...state.articles].sort((a, b) => a.designation.localeCompare(b.designation));
-  document.getElementById('dl-pkg-article').innerHTML = arts.map(a => '<option value="' + escHtml(a.designation) + '">').join('');
+  document.getElementById('dl-pkg-article').innerHTML = arts.map(a => '<option value="' + escHtml(a.designation) + '">').join('') + allGroupes().filter(g => membresGroupe(g).length).map(g => '<option value="' + escHtml(groupeLabel(g)) + '">').join('');
   document.getElementById('dl-pkg-recette').innerHTML = [...state.recettes].sort((a, b) => a.nom.localeCompare(b.nom)).map(r => '<option value="' + escHtml(r.nom) + '">').join('');
   const defaults = ['Cocktail', 'Pause café', 'Repas', 'Apéritif', 'Petit-déjeuner', 'Matériel', 'Location'];
   const cats = [...new Set([...defaults, ...state.packages.map(p => p.categorie).filter(Boolean)])];

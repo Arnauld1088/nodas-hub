@@ -103,6 +103,7 @@ document.getElementById('global-results').classList.remove('open');
 function openModal(id) {
 if (id==='modal-correction' && ((window.isEconome && window.isEconome()) || (window.isSecteurResponsable && window.isSecteurResponsable()))) { showToast('⚠ Réservé à l\'administrateur','var(--red)'); return; }
 populateSelects();
+if (id==='modal-article' && typeof artFillGroupeSelect==='function') artFillGroupeSelect('');
 if (id==='modal-entree') {
 document.getElementById('entree-date').value = today();
 }
@@ -200,7 +201,7 @@ document.getElementById(id).classList.add('open');
 
 function closeModal(id) {
 document.getElementById(id).classList.remove('open');
-if (id==='modal-article') { document.getElementById('art-edit-id').value=''; document.getElementById('modal-article-title').textContent='▦ Nouvel Article'; document.getElementById('art-save-btn').textContent='Créer l\'article'; document.getElementById('art-designation').value=''; document.getElementById('art-categorie').value=''; document.getElementById('art-unite').value=''; document.getElementById('art-stock-min').value='0'; document.getElementById('art-stock-initial').value='0'; document.getElementById('art-prix-achat').value=''; document.getElementById('art-prix-vente').value=''; document.getElementById('art-code-barre').value=''; document.getElementById('art-marge-preview').textContent=''; }
+if (id==='modal-article') { document.getElementById('art-edit-id').value=''; document.getElementById('modal-article-title').textContent='▦ Nouvel Article'; document.getElementById('art-save-btn').textContent='Créer l\'article'; document.getElementById('art-designation').value=''; document.getElementById('art-categorie').value=''; document.getElementById('art-unite').value=''; document.getElementById('art-stock-min').value='0'; document.getElementById('art-stock-initial').value='0'; document.getElementById('art-prix-achat').value=''; document.getElementById('art-prix-vente').value=''; document.getElementById('art-code-barre').value=''; document.getElementById('art-marge-preview').textContent=''; document.getElementById('art-groupe').value=''; document.getElementById('art-coef-groupe').value='1'; }
 if (id==='modal-fournisseur') { document.getElementById('four-edit-nom').value=''; document.getElementById('modal-four-title').textContent='◉ Nouveau Fournisseur'; document.getElementById('four-save-btn').textContent='Enregistrer'; ['four-nom','four-ifu','four-rc','four-adresse','four-email','four-tel','four-cat'].forEach(x=>document.getElementById(x).value=''); }
 if (id==='modal-sortie') { const sa=document.getElementById('sortie-article'); if(sa){sa.value='';sa.disabled=false;} ['sortie-date','sortie-qte','sortie-secteur','sortie-cat'].forEach(x=>{const el=document.getElementById(x);if(el)el.value='';}); }
 if (id==='modal-transfert') { ['transfert-article','transfert-date','transfert-qte','transfert-note'].forEach(x=>{const el=document.getElementById(x);if(el)el.value='';}); }

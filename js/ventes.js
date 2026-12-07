@@ -101,6 +101,8 @@ renderPagination('ventes-pages', state.ventePage, pages, 'ventePage', 'renderVen
 }
 
 function saveVente() {
+const marquesChoisies = window._venteMarquesChoisies || null; // choix manuel des marques (groupes d'articles)
+window._venteMarquesChoisies = null;
 const type = document.getElementById('vt-type-recette').classList.contains('active') ? 'recette' : 'article';
 const val = document.getElementById('vente-nom').value;
 const date = document.getElementById('vente-date').value;
@@ -120,10 +122,22 @@ const r = state.recettes.find(x=>x.id===val);
 if (!r) { showToast('⚠ Recette introuvable','#f66'); return; }
 nom = r.nom;
 if (decompte) {
-(r.ingredients||[]).forEach(ing => {
-const ingArt = state.articles.find(a=>a.designation===ing.article);
-const ingQte = ing.quantite * qte;
-state.sorties.push({ date, article:ing.article, quantite:ingQte, categorie: ing.categorie||(ingArt?ingArt.categorie:''), secteur, venteId, recette:r.nom });
+// Ingrédients de type « groupe d'articles » : la marque réellement sortie se choisit MANUELLEMENT.
+const groupIngs = (r.ingredients||[]).map((ing,i)=>({ing,i,g:getGroupeByLabel(ing.article)})).filter(x=>x.g);
+if (groupIngs.length && !marquesChoisies) { ouvrirChoixMarques(r, groupIngs, qte); return; }
+(r.ingredients||[]).forEach((ing, ingIdx) => {
+let ingNom = ing.article;
+let ingQte = ing.quantite * qte;
+if (getGroupeByLabel(ing.article)) {
+// Convertit la quantité (unité du groupe) en unités de la marque choisie.
+const choisi = marquesChoisies && marquesChoisies[ingIdx];
+const marque = state.articles.find(a=>a.designation===choisi);
+if (!marque) return;
+ingNom = marque.designation;
+ingQte = ingQte / coefArticle(marque);
+}
+const ingArt = state.articles.find(a=>a.designation===ingNom);
+state.sorties.push({ date, article:ingNom, quantite:ingQte, categorie: ing.categorie||(ingArt?ingArt.categorie:''), secteur, venteId, recette:r.nom });
 if (ingArt) { ingArt.total_sortant = (ingArt.total_sortant||0) + ingQte; ajusterStockEmplacement(ingArt, resolveEmplacementSortie(secteur), -ingQte); }
 });
 }

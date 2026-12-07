@@ -505,7 +505,7 @@ const nbJours = Math.max(1, Math.round((new Date(to) - new Date(from)) / 8640000
 const label = `${from} au ${to}`;
 try {
 const wb = XLSX.utils.book_new();
-const alertes = state.articles.filter(a => { const s=getStock(a); return s<=0||(a.stock_min>0&&s<a.stock_min); });
+const alertes = getArticlesEnAlerte();
 const entreesPeriode = state.purchases.filter(p => p.date >= from && p.date <= to);
 const sortiesPeriode = state.sorties.filter(s => s.date >= from && s.date <= to);
 const totalValeur = state.articles.reduce((acc, a) => {
@@ -577,7 +577,7 @@ const wsRec = XLSX.utils.aoa_to_sheet([
 ['Recette','Type','Portions','Prix vente','Coût revient/portion','Marge (F)','Marge (%)','Nbre ingrédients'],
 ...state.recettes.map(r => {
 const cout = r.ingredients.reduce((s,ing)=>{
-const a=state.articles.find(x=>x.designation===ing.article);
+const a=findArticleOuGroupe(ing.article);
 return s+(ing.quantite*(a?.prix_achat||0));
 },0);
 const coutP = r.portions>0?cout/r.portions:cout;

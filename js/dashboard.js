@@ -14,7 +14,7 @@ return da<db?-1:da>db?1:0;
 });
 const enRetard = receptions.filter(c => c.date_livraison_prevue && c.date_livraison_prevue < todayStr);
 const aujourdhuiRecept = receptions.filter(c => c.date_livraison_prevue === todayStr);
-const alertes = state.articles.filter(a => { const s=getStock(a); return s<=0||(a.stock_min>0&&s<a.stock_min); }).sort((a,b)=>getStock(a)-getStock(b));
+const alertes = getArticlesEnAlerte().sort((a,b)=>getStock(a)-getStock(b));
 const epuises = alertes.filter(a=>getStock(a)<=0);
 const seuilPrix = 15;
 const dateLimite = new Date(); dateLimite.setDate(dateLimite.getDate()-30);
@@ -44,12 +44,12 @@ const s = getStock(a);
 return `<tr>
 <td><strong>${a.designation}</strong></td>
 <td style="text-align:right;color:${s<=0?'var(--red)':'var(--orange)'};font-weight:600">${fmt(s)} ${a.unite||''}</td>
-<td style="text-align:right"><button class="btn btn-outline btn-sm" onclick="openEntreeForArticle('${a.designation.replace(/'/g,"\\'")}')">+ Entrée</button></td>
+<td style="text-align:right"><button class="btn btn-outline btn-sm" onclick="openEntreeForArticle('${articleEntreeNom(a).replace(/'/g,"\\'")}')">+ Entrée</button></td>
 </tr>`;
 }).join('') + `</tbody></table>` : '<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">Aucune alerte de stock</div></div>';
 const taches = [];
 enRetard.forEach(c => taches.push({ level:'urgent', text:`Bon de commande ${c.numero} (${c.fournisseur||'—'}) en retard de livraison`, action:()=>openReception(c.id), actionLabel:'Réceptionner' }));
-epuises.slice(0,5).forEach(a => taches.push({ level:'urgent', text:`${a.designation} en rupture de stock`, action:()=>openEntreeForArticle(a.designation), actionLabel:'+ Entrée' }));
+epuises.slice(0,5).forEach(a => taches.push({ level:'urgent', text:`${a.designation} en rupture de stock`, action:()=>openEntreeForArticle(articleEntreeNom(a)), actionLabel:'+ Entrée' }));
 aujourdhuiRecept.forEach(c => taches.push({ level:'normal', text:`Réception prévue aujourd'hui : ${c.numero} (${c.fournisseur||'—'})`, action:()=>openReception(c.id), actionLabel:'Réceptionner' }));
 hausses.slice(0,5).forEach(d => taches.push({ level:'normal', text:`Hausse de prix : ${d.article} chez ${d.fournisseur} (${d.variation>=0?'+':''}${d.variation.toFixed(1)}%)`, action:()=>showPage('historiqueprix'), actionLabel:'Voir' }));
 const tachesEl = document.getElementById('aj-taches');
@@ -68,9 +68,9 @@ if (t && t.action) t.action();
 }
 
 function renderDashboard() {
-const alertes = state.articles.filter(a => { const s=getStock(a); return s<=0||(a.stock_min>0&&s<a.stock_min); });
+const alertes = getArticlesEnAlerte();
 document.getElementById('kpi-total').textContent = state.articles.length;
-document.getElementById('kpi-ok').textContent = state.articles.length - alertes.length;
+document.getElementById('kpi-ok').textContent = Math.max(0, state.articles.length - countArticlesConcernes(alertes));
 document.getElementById('kpi-alerte').textContent = alertes.length;
 document.getElementById('kpi-mouvements').textContent = state.purchases.length + state.sorties.length;
 const b=document.getElementById('alert-badge');b.textContent=alertes.length;b.style.display=alertes.length?'inline':'none';
@@ -120,7 +120,7 @@ const curr = catSel.value;
 const cats = allCategories();
 catSel.innerHTML = '<option value="">Toutes catégories</option>' + cats.map(c=>`<option value="${c}"${c===curr?' selected':''}>${c}</option>`).join('');
 }
-const allAlertes = state.articles.filter(a => { const s=getStock(a); return s<=0||(a.stock_min>0&&s<a.stock_min); });
+const allAlertes = getArticlesEnAlerte();
 document.getElementById('alert-badge').textContent = allAlertes.length;
 document.getElementById('alert-badge').style.display = allAlertes.length ? 'inline' : 'none';
 const epuises = allAlertes.filter(a=>getStock(a)<=0).length;
@@ -144,7 +144,7 @@ return true;
 }).sort((a,b)=>getStock(a)-getStock(b));
 document.getElementById('alertes-tbody').innerHTML = filtered.length ? filtered.map(a => {
 const s=getStock(a); const manque=Math.max(0,(a.stock_min||0)-s);
-const lastP=[...state.purchases].filter(p=>p.article===a.designation).sort((x,y)=>y.date>x.date?1:-1)[0];
+const lastP=dernierAchatPour(a);
 const fourn=lastP?.fournisseur||'—';
 return `<tr>
 <td><strong>${a.designation}</strong></td>
@@ -156,29 +156,29 @@ return `<tr>
 <td style="color:var(--gold);font-size:12px">${a.prix_achat>0?fmtNum(Math.round(s*a.prix_achat))+' F':'—'}</td>
 <td>${stockBadge(a)}</td>
 <td style="display:flex;gap:6px">
-<button class="btn btn-outline btn-sm" onclick="openEntreeForArticle('${a.designation.replace(/'/g,"\\'")}')">+ Entrée</button>
-<button class="btn btn-outline btn-sm admin-only-action" onclick="openCorrection(${a.id})">⚖</button>
+<button class="btn btn-outline btn-sm" onclick="openEntreeForArticle('${articleEntreeNom(a).replace(/'/g,"\\'")}')">+ Entrée</button>
+${a._groupe?'':`<button class="btn btn-outline btn-sm admin-only-action" onclick="openCorrection(${a.id})">⚖</button>`}
 </td></tr>`;
 }).join('') : `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">✓ Aucune alerte${q||catF||statF?' pour ce filtre':''}</td></tr>`;
 }
 
 function showListeCourses() {
-const alertes = state.articles.filter(a=>{const s=getStock(a);return s<=0||(a.stock_min>0&&s<a.stock_min);})
+const alertes = getArticlesEnAlerte()
 .sort((a,b)=>a.categorie.localeCompare(b.categorie)||a.designation.localeCompare(b.designation));
 if (!alertes.length){showToast('✓ Aucun article en alerte — stock OK !','var(--green)');return;}
 const groups={};
 alertes.forEach(a=>{
 const cat=a.categorie||'Divers'; if(!groups[cat])groups[cat]=[];
 const s=getStock(a); const manque=Math.max(0,(a.stock_min||0)-s);
-const lastP=[...state.purchases].filter(p=>p.article===a.designation).sort((x,y)=>y.date>x.date?1:-1)[0];
+const lastP=dernierAchatPour(a);
 groups[cat].push({a,s,manque,fourn:lastP?.fournisseur||'',prixRef:lastP?.prix_ttc||0});
 });
 let html=Object.entries(groups).map(([cat,items])=>`
 <div class="lc-group">
 <div class="lc-group-title">📦 ${cat} <span style="font-weight:400;color:var(--text3)">(${items.length} article${items.length>1?'s':''})</span></div>
-${items.map(it=>`<div class="lc-row" id="lcrow-${it.a.id}" data-article="${it.a.designation.replace(/"/g,'&quot;')}" data-fournisseur="${(it.fourn||'').replace(/"/g,'&quot;')}" data-prix="${it.prixRef||0}" data-unite="${(it.a.unite||'').replace(/"/g,'&quot;')}">
+${items.map(it=>`<div class="lc-row" id="lcrow-${it.a.id}" data-article="${articleEntreeNom(it.a).replace(/"/g,'&quot;')}" data-fournisseur="${(it.fourn||'').replace(/"/g,'&quot;')}" data-prix="${it.prixRef||0}" data-unite="${uniteCommande(it.a).replace(/"/g,'&quot;')}" data-coef="${coefCommande(it.a)}">
 <input type="checkbox" class="lc-check" onchange="this.closest('.lc-row').classList.toggle('checked',this.checked)">
-<span class="lc-nom">${it.a.designation}</span>
+<span class="lc-nom">${it.a._groupe?'◈ '+it.a.designation.replace(GROUPE_PREFIX,'')+' <span style="font-size:11px;color:var(--text3);font-weight:400">→ '+articleEntreeNom(it.a)+'</span>':it.a.designation}</span>
 <span class="lc-manque">${it.s<=0?'ÉPUISÉ':'−'+fmt(it.manque)}</span>
 <input type="number" class="lc-qte" id="lcqte-${it.a.id}" value="${Math.max(it.manque,it.a.stock_min||1)}" min="0" step="0.1">
 <span class="lc-unite">${it.a.unite||'u.'}</span>
@@ -193,13 +193,13 @@ document.getElementById('liste-courses-card').scrollIntoView({behavior:'smooth',
 }
 
 function exportListeCourses(format) {
-const alertes=state.articles.filter(a=>{const s=getStock(a);return s<=0||(a.stock_min>0&&s<a.stock_min);});
+const alertes=getArticlesEnAlerte();
 if(!alertes.length){showToast('Aucun article en alerte','var(--orange)');return;}
 if(format==='csv'){
 const rows=alertes.map(a=>{
 const s=getStock(a);const manque=Math.max(0,(a.stock_min||0)-s);
 const qi=document.getElementById('lcqte-'+a.id);const qc=qi?parseFloat(qi.value)||manque:manque;
-const lp=[...state.purchases].filter(p=>p.article===a.designation).sort((x,y)=>y.date>x.date?1:-1)[0];
+const lp=dernierAchatPour(a);
 return `"${a.designation}","${a.categorie||''}","${fmt(s)}","${a.unite||''}","${fmt(manque)}","${fmt(qc)}","${lp?.fournisseur||''}","${lp?.prix_ttc||''}"`;
 });
 const csv='\uFEFF'+'Article,Catégorie,Stock actuel,Unité,Manque,Qté à commander,Dernier fournisseur,Prix référence\n'+rows.join('\n');
@@ -213,7 +213,7 @@ const aoa=[header];
 alertes.forEach(a=>{
 const s=getStock(a);const manque=Math.max(0,(a.stock_min||0)-s);
 const qi=document.getElementById('lcqte-'+a.id);const qc=qi?parseFloat(qi.value)||manque:manque;
-const lp=[...state.purchases].filter(p=>p.article===a.designation).sort((x,y)=>y.date>x.date?1:-1)[0];
+const lp=dernierAchatPour(a);
 aoa.push([a.designation, a.categorie||'', s, a.unite||'', manque, qc, lp?.fournisseur||'', lp?.prix_ttc||'']);
 });
 try {
@@ -235,7 +235,7 @@ alertes.forEach(a=>{
 const cat=a.categorie||'Divers';if(!groups[cat])groups[cat]=[];
 const s=getStock(a);const manque=Math.max(0,(a.stock_min||0)-s);
 const qi=document.getElementById('lcqte-'+a.id);const qc=qi?parseFloat(qi.value)||manque:manque;
-const lp=[...state.purchases].filter(p=>p.article===a.designation).sort((x,y)=>y.date>x.date?1:-1)[0];
+const lp=dernierAchatPour(a);
 groups[cat].push({a,s,manque,qc,fourn:lp?.fournisseur||'',prix:lp?.prix_ttc||0});
 });
 const dateStr=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
@@ -289,7 +289,8 @@ const fournisseur = row.dataset.fournisseur || '';
 const prix = parseFloat(row.dataset.prix)||0;
 const unite = row.dataset.unite || '';
 const qteInput = row.querySelector('.lc-qte');
-const qte = parseFloat(qteInput?.value)||0;
+const coef = parseFloat(row.dataset.coef)||1;
+const qte = (parseFloat(qteInput?.value)||0) / coef; // quantité saisie en unités du groupe → unités de la marque commandée
 if (!article || qte<=0) return;
 const key = fournisseur || '__sans_fournisseur__';
 if (!groups[key]) groups[key] = { fournisseur, lignes: [] };

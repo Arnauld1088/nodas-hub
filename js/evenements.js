@@ -65,7 +65,7 @@ function evenementCalc(ev) {
     const facteur = qte / portions;
     const coutPortion = calcCoutRecette(r) / portions;
     const ingredients = (r.ingredients || []).map(ing => {
-      const art = state.articles.find(a => a.designation === ing.article);
+      const art = findArticleOuGroupe(ing.article);
       const pu = art ? (art.prix_achat || 0) : 0;
       const quantite = ing.quantite * facteur;
       return { article: ing.article, unite: ing.unite || (art ? art.unite : '') || '', quantite, prixUnit: pu, cout: quantite * pu };

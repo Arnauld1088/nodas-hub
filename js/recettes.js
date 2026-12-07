@@ -59,7 +59,7 @@ return '<div class="recette-card">'
 function calcCoutRecette(r) {
 if (!r.ingredients || !r.ingredients.length) return 0;
 return r.ingredients.reduce((total, ing) => {
-const art = state.articles.find(a => a.designation === ing.article);
+const art = findArticleOuGroupe(ing.article);
 const prixU = art?.prix_achat || 0;
 return total + (ing.quantite * prixU);
 }, 0);
@@ -69,7 +69,7 @@ function addIngredientRow(article, quantite, unite) {
 const list = document.getElementById('rec-ingredients-list');
 if (!list) return;
 const id = 'ing-'+Date.now()+Math.random().toString(36).slice(2,6);
-const artOptions = state.articles.map(a => '<option value="'+a.designation+'">').join('');
+const artOptions = articleOptionsAvecGroupes();
 const row = document.createElement('div');
 row.className = 'ing-row'; row.id = id;
 row.innerHTML = '<input type="text" class="ing-art" list="dl-ing-art" placeholder="Article..." value="'+(article||'')+'" oninput="updateRecetteMarge()" autocomplete="off">'
@@ -89,7 +89,7 @@ let cout = 0;
 document.querySelectorAll('#rec-ingredients-list .ing-row').forEach(row => {
 const art = row.querySelector('.ing-art')?.value;
 const qte = parseFloat(row.querySelector('.ing-qte')?.value)||0;
-const a = state.articles.find(x=>x.designation===art);
+const a = findArticleOuGroupe(art);
 const prix = a?.prix_achat||0;
 const ligneC = qte*prix;
 cout += ligneC;
@@ -177,7 +177,7 @@ const mc = margePct===null?'var(--text3)':margePct<0?'var(--red)':margePct<20?'v
 const typeClass = 'recette-type-'+(r.type||'autre');
 const w = window.open('','_blank');
 const ingRows = (r.ingredients||[]).map(ing => {
-const art = state.articles.find(a=>a.designation===ing.article);
+const art = findArticleOuGroupe(ing.article);
 const pu = art?.prix_achat||0;
 const total = ing.quantite*pu;
 return '<tr><td>'+ing.article+'</td><td style="text-align:right">'+fmt(ing.quantite)+'</td><td>'+ing.unite+'</td>'
